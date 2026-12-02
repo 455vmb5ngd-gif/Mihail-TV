@@ -60,8 +60,8 @@ class MainActivity : Activity() {
         }
         val tiles = listOf(
             Tile("▶", "ZONA", listOf("Zona", "ZONA")),
-            Tile("▣", "ТВ", listOf("com.mediatek.wwtv.tvcenter"), listOf("Центральное ТВ", "Live TV", "TV")),
             Tile("▶", "VK ВИДЕО", listOf("VK Видео", "VK Video", "VK")),
+            Tile("▦", "PLAY МАРКЕТ", emptyList()),
             Tile("⚙", "НАСТРОЙКИ", emptyList())
         )
         for (r in 0..1) {
@@ -92,8 +92,7 @@ class MainActivity : Activity() {
     private data class Tile(
         val icon: String,
         val title: String,
-        val names: List<String>,
-        val tvLabels: List<String> = emptyList()
+        val names: List<String>
     )
 
     private fun tileView(tile: Tile): TextView = TextView(this).apply {
@@ -128,17 +127,20 @@ class MainActivity : Activity() {
             catch (_: Exception) { Toast.makeText(this, "Не удалось открыть настройки", Toast.LENGTH_LONG).show() }
             return
         }
-        val candidates = if (tile.title == "ТВ") {
-            tile.names + packageManager.getInstalledApplications(0)
-                .filter { app -> tile.tvLabels.any { label ->
-                    packageManager.getApplicationLabel(app).toString().contains(label, true)
-                } }.map { it.packageName }
-        } else {
-            packageManager.getInstalledApplications(0)
-                .filter { app -> tile.names.any { name ->
-                    packageManager.getApplicationLabel(app).toString().contains(name, true)
-                } }.map { it.packageName }
+        if (tile.title == "PLAY МАРКЕТ") {
+            val playIntent = packageManager.getLaunchIntentForPackage("com.android.vending")
+            if (playIntent != null) {
+                try { startActivity(playIntent) }
+                catch (_: Exception) { Toast.makeText(this, "Не удалось открыть Play Маркет", Toast.LENGTH_LONG).show() }
+            } else {
+                Toast.makeText(this, "Play Маркет не установлен на телевизоре", Toast.LENGTH_LONG).show()
+            }
+            return
         }
+        val candidates = packageManager.getInstalledApplications(0)
+            .filter { app -> tile.names.any { name ->
+                packageManager.getApplicationLabel(app).toString().contains(name, true)
+            } }.map { it.packageName }
         val intent = candidates.distinct().firstNotNullOfOrNull {
             packageManager.getLaunchIntentForPackage(it)
         }
