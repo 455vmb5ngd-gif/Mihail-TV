@@ -34,14 +34,14 @@ class MainActivity : Activity() {
             setBackgroundColor(bg)
         }
         page.addView(TextView(this).apply {
-            text = "MIKHAIL TV"
+            text = "МИХАИЛ ТВ"
             textSize = 17f
-            letterSpacing = .28f
+            letterSpacing = .12f
             setTextColor(gold)
             gravity = Gravity.CENTER
         }, LinearLayout.LayoutParams(-1, 38))
         page.addView(TextView(this).apply {
-            text = "ВАШ ТЕЛЕВИЗОР"
+            text = "КОЖЕВНИКОВ ТВ"
             textSize = 27f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             setTextColor(cream)
@@ -61,26 +61,32 @@ class MainActivity : Activity() {
         val tiles = listOf(
             Tile("▶", "ZONA", listOf("Zona", "ZONA")),
             Tile("▶", "VK ВИДЕО", listOf("VK Видео", "VK Video", "VK")),
-            Tile("▦", "PLAY МАРКЕТ", emptyList()),
+            Tile("▦", "ПЛЕЙ МАРКЕТ", emptyList()),
+            Tile("📺", "ОНЛАЙН ТВ", emptyList()),
             Tile("⚙", "НАСТРОЙКИ", emptyList())
         )
-        for (r in 0..1) {
+        for (r in 0..2) {
             val line = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
             }
             for (c in 0..1) {
-                val tile = tiles[r * 2 + c]
-                val card = tileView(tile)
-                line.addView(card, LinearLayout.LayoutParams(0, 116, 1f).apply {
-                    setMargins(10, 9, 10, 9)
-                })
+                val index = r * 2 + c
+                if (index < tiles.size) {
+                    val tile = tiles[index]
+                    val card = tileView(tile)
+                    line.addView(card, LinearLayout.LayoutParams(0, 94, 1f).apply {
+                        setMargins(10, 7, 10, 7)
+                    })
+                } else {
+                    line.addView(View(this), LinearLayout.LayoutParams(0, 94, 1f))
+                }
             }
-            grid.addView(line, LinearLayout.LayoutParams(-1, 136))
+            grid.addView(line, LinearLayout.LayoutParams(-1, 108))
         }
-        page.addView(grid, LinearLayout.LayoutParams(-1, 290))
+        page.addView(grid, LinearLayout.LayoutParams(-1, 324))
         page.addView(TextView(this).apply {
-            text = "MIKHAIL TV 1.0  •  PARFUM RAY"
+            text = "МИХАИЛ ТВ 1.0  •  PARFUM RAY"
             textSize = 11f
             setTextColor(olive)
             gravity = Gravity.CENTER
@@ -97,7 +103,7 @@ class MainActivity : Activity() {
 
     private fun tileView(tile: Tile): TextView = TextView(this).apply {
         text = "${tile.icon}\n${tile.title}"
-        textSize = 21f
+        textSize = 19f
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         gravity = Gravity.CENTER
         setTextColor(cream)
@@ -127,14 +133,18 @@ class MainActivity : Activity() {
             catch (_: Exception) { Toast.makeText(this, "Не удалось открыть настройки", Toast.LENGTH_LONG).show() }
             return
         }
-        if (tile.title == "PLAY МАРКЕТ") {
+        if (tile.title == "ПЛЕЙ МАРКЕТ") {
             val playIntent = packageManager.getLaunchIntentForPackage("com.android.vending")
             if (playIntent != null) {
                 try { startActivity(playIntent) }
-                catch (_: Exception) { Toast.makeText(this, "Не удалось открыть Play Маркет", Toast.LENGTH_LONG).show() }
+                catch (_: Exception) { Toast.makeText(this, "Не удалось открыть Плей Маркет", Toast.LENGTH_LONG).show() }
             } else {
-                Toast.makeText(this, "Play Маркет не установлен на телевизоре", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Плей Маркет не установлен на телевизоре", Toast.LENGTH_LONG).show()
             }
+            return
+        }
+        if (tile.title == "ОНЛАЙН ТВ") {
+            Toast.makeText(this, "Приложение онлайн-ТВ добавим после его установки", Toast.LENGTH_LONG).show()
             return
         }
         val candidates = packageManager.getInstalledApplications(0)
